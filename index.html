@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Budget Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f3f3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      width: 360px;
+      box-sizing: border-box;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    button {
+      background-color: #34A853;
+      color: white;
+      border: none;
+      font-weight: bold;
+      transition: background-color 0.3s;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #2a8c45;
+    }
+
+    #result {
+      font-weight: bold;
+      text-align: center;
+      margin-top: 10px;
+      font-size: 15px;
+      color: #444;
+    }
+
+    .small-note {
+      font-size: 12px;
+      color: #666;
+      margin-top: -10px;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Budget Calculator</h2>
+    <input type="text" id="itemName" placeholder="Item name (e.g. iPad)">
+    <input type="number" id="itemPrice" placeholder="Item price in ₱">
+    <input type="number" id="currentSavings" placeholder="Current savings (optional)">
+    
+    <input type="date" id="targetDate">
+    <div class="small-note">Leave blank if you prefer to enter how long you want to save.</div>
+
+    <input type="number" id="manualDays" placeholder="Or enter number of days to save (optional)">
+
+    <button onclick="calculateBudget()">Calculate</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    function calculateBudget() {
+      const itemName = document.getElementById("itemName").value.trim();
+      const itemPrice = parseFloat(document.getElementById("itemPrice").value);
+      const currentSavings = parseFloat(document.getElementById("currentSavings").value) || 0;
+      const targetDateValue = document.getElementById("targetDate").value;
+      const manualDaysValue = parseInt(document.getElementById("manualDays").value);
+      const today = new Date();
+
+      const resultDiv = document.getElementById("result");
+
+      if (!itemName || isNaN(itemPrice)) {
+        resultDiv.innerText = "Please enter a valid item name and price.";
+        return;
+      }
+
+      let daysLeft = null;
+
+      if (targetDateValue) {
+        const targetDate = new Date(targetDateValue);
+        if (targetDate <= today) {
+          resultDiv.innerText = "Please choose a future date.";
+          return;
+        }
+        const timeDiff = targetDate.getTime() - today.getTime();
+        daysLeft = Math.ceil(timeDiff / (1000 * 3600 * 24));
+      } else if (!isNaN(manualDaysValue) && manualDaysValue > 0) {
+        daysLeft = manualDaysValue;
+      } else {
+        resultDiv.innerText = "Please provide a target date or number of days.";
+        return;
+      }
+
+      const amountLeft = itemPrice - currentSavings;
+
+      if (amountLeft <= 0) {
+        resultDiv.innerText = `You already have enough saved for your ${itemName}! 🎉`;
+        return;
+      }
+
+      const dailySave = (amountLeft / daysLeft).toFixed(2);
+      const weeklySave = (dailySave * 7).toFixed(2);
+      const monthlySave = (dailySave * 30).toFixed(2);
+
+      resultDiv.innerHTML = `
+        To buy <strong>${itemName}</strong> worth ₱${itemPrice.toLocaleString()},<br>
+        You need to save:<br><br>
+        <strong>₱${dailySave} / day</strong><br>
+        <strong>₱${weeklySave} / week</strong><br>
+        <strong>₱${monthlySave} / month</strong><br><br>
+        You have <strong>${daysLeft} days</strong> to reach your goal.
+      `;
+    }
+  </script>
+</body>
+</html>
